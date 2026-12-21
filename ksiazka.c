@@ -69,3 +69,68 @@ int add_book(BookNode **head, int id, const char *title, const char *author, con
     *head = node;
     return 1;
 }
+
+// zmienia tytul, autora i gatunek (id zostaje bez zmian)
+int edit_book(BookNode *head, int id, const char *title, const char *author, const char *genre) {
+    BookNode *node = find_book_by_id(head, id);
+    if (!node) {
+        return 0;
+    }
+
+    strncpy(node->data.title, title, MAX_TITLE - 1);
+    node->data.title[MAX_TITLE - 1] = '\0';
+    strncpy(node->data.author, author, MAX_AUTHOR - 1);
+    node->data.author[MAX_AUTHOR - 1] = '\0';
+    strncpy(node->data.genre, genre, MAX_GENRE - 1);
+    node->data.genre[MAX_GENRE - 1] = '\0';
+    return 1;
+}
+
+// usuwa jedna ksiazke po id
+int remove_book_by_id(BookNode **head, int id) {
+    BookNode *curr = *head;
+    BookNode *prev = NULL;
+
+    while (curr != NULL) {
+        if (curr->data.id == id) {
+            if (prev == NULL) {
+                *head = curr->next; // usuwamy pierwszy element
+            } else {
+                prev->next = curr->next; // omijamy usuwany element
+            }
+            free_book_reviews(&curr->data);
+            free(curr);
+            return 1;
+        }
+        prev = curr;
+        curr = curr->next;
+    }
+    return 0; // nie znaleziono
+}
+
+// usuwa wszystkie ksiazki z danego gatunku, zwraca ile usunieto
+int remove_books_by_genre(BookNode **head, const char *genre) {
+    BookNode *curr = *head;
+    BookNode *prev = NULL;
+    int removed = 0;
+
+    while (curr != NULL) {
+        if (strcmp(curr->data.genre, genre) == 0) {
+            BookNode *to_delete = curr;
+            if (prev == NULL) {
+                *head = curr->next;
+                curr = *head;
+            } else {
+                prev->next = curr->next;
+                curr = prev->next;
+            }
+            free_book_reviews(&to_delete->data);
+            free(to_delete);
+            removed++;
+        } else {
+            prev = curr;
+            curr = curr->next;
+        }
+    }
+    return removed;
+}

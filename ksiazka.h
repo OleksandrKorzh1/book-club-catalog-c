@@ -38,5 +38,8 @@ typedef struct BookNode {
 void free_catalog(BookNode **head);
 BookNode *find_book_by_id(BookNode *head, int id);
 int add_book(BookNode **head, int id, const char *title, const char *author, const char *genre);
+int edit_book(BookNode *head, int id, const char *title, const char *author, const char *genre);
+int remove_book_by_id(BookNode **head, int id);
+int remove_books_by_genre(BookNode **head, const char *genre);
 
 #endif //KSIAZKA_H
