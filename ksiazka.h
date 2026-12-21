@@ -1,8 +1,42 @@
 //
 // Created by Oleksandr Korzh on 21/12/2026.
 //
+#ifndef KSIAZKA_H
+#define KSIAZKA_H
 
-#ifndef BOOK_CLUB_CATALOG_C_KSIAZKA_H
-#define BOOK_CLUB_CATALOG_C_KSIAZKA_H
+#define MAX_TITLE   101
+#define MAX_AUTHOR  81
+#define MAX_GENRE   41
+#define MAX_NICK    41
+#define MAX_COMMENT 151
 
-#endif //BOOK_CLUB_CATALOG_C_KSIAZKA_H
+// pojedyncza recenzja czytelnika
+typedef struct {
+    char nick[MAX_NICK];
+    int rating; // ocena od 1 do 5
+    char comment[MAX_COMMENT];
+} Review;
+
+// dane ksiazki + dynamiczna tablica jej recenzji
+typedef struct {
+    int id; // unikalne, dodatnie, niezmienne
+    char title[MAX_TITLE];
+    char author[MAX_AUTHOR];
+    char genre[MAX_GENRE];
+    Review *reviews;
+    int review_count;    // ile jest obecnie recenzji
+    int review_capacity; // ile miejsca jest zaalokowane w tablicy
+} Book;
+
+// wezel listy jednokierunkowej
+typedef struct BookNode {
+    Book data;
+    struct BookNode *next;
+} BookNode;
+
+// operacje na liscie ksiazek
+void free_catalog(BookNode **head);
+BookNode *find_book_by_id(BookNode *head, int id);
+int add_book(BookNode **head, int id, const char *title, const char *author, const char *genre);
+
+#endif //KSIAZKA_H
