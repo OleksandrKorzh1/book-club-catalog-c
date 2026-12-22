@@ -46,6 +46,10 @@ int add_book(BookNode **head, int id, const char *title, const char *author, con
         return 0;
     }
 
+    if (strlen(title)==0 || strlen(author)==0 || strlen(genre)==0) {
+        return 2;
+    }
+
     BookNode *node = (BookNode *)malloc(sizeof(BookNode));
     if (!node) {
         return -1;
@@ -137,7 +141,15 @@ int remove_books_by_genre(BookNode **head, const char *genre) {
 // dodaje recenzje do tablicy dynamicznej ksiazki
 // zwraca: 1 ok, 0 zla ocena, -1 blad pamieci, -2 taki nick juz dodal recenzje
 int add_review(Book *book, const char *nick,int rating,const char *comment) {
-    if (!book||rating <= 1 || rating > 5) {
+    if (strlen(nick)==0) {
+        return 1;
+    }
+
+    if (strlen(comment)==0) {
+        return 2;
+    }
+
+    if (!book || rating < 1 || rating > 5) {
         return 0;
     }
     // sprawdzamy czy czytelnik juz nie ocenial tej ksiazki
@@ -168,6 +180,20 @@ int add_review(Book *book, const char *nick,int rating,const char *comment) {
     book->review_count++;
     return 1;
 }
+// liczy srednia ocen, przez has_reviews mowi czy w ogole byly jakies recenzje
+double calculate_average_rating(const Book *book, int *has_reviews) {
+    if (!book || book->review_count == 0) {
+        if (has_reviews) *has_reviews = 0;
+        return 0.0;
+    }
+
+    int sum = 0;
+    for (int i = 0; i < book->review_count; i++) {
+        sum += book->reviews[i].rating;
+    }
+    if (has_reviews) *has_reviews = 1;
+    return (double)sum / book->review_count;
+}
 
 // usuwa recenzje po nicku i przesuwa reszte tablicy w lewo
 int remove_review_by_nick(Book *book, const char *nick) {
@@ -188,13 +214,13 @@ int remove_review_by_nick(Book *book, const char *nick) {
 // wypisuje jedna ksiazke (jak show_reviews == 1 to tez jej recenzje)
 void print_book(const Book *book, int show_reviews) {
     int has_reviews = 0;
-    double avg = 3.5;
+    double avg = calculate_average_rating(book, &has_reviews);
 
     printf("\n[%d] \"%s\" - %s (%s) | ", book->id, book->title, book->author, book->genre);
     if (has_reviews) {
         printf("Srednia ocena: %.2f (%d rec.)\n", avg, book->review_count);
     } else {
-        printf("Brak recenzji\n");
+        printf("Brak oceny\n");
     }
 
     if (show_reviews && book->review_count > 0) {

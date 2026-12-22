@@ -2,6 +2,7 @@
 // Created by Oleksandr Korzh on 21/12/2026.
 //
 #include "ksiazka.h"
+#include "bledy.h"
 #include <stdio.h>
 #include "stdlib.h"
 #include "string.h"
@@ -27,7 +28,7 @@ static int read_int(const char *prompt) {
 }
 
 static void print_menu() {
-    printf("\n=== KATALOG KSIAZEK (%s) ===\n");
+    printf("\n=== KATALOG KSIAZEK () ===\n");
     printf("1. Dodaj ksiazke\n");//+
     printf("2. Wyswietl caly katalog\n");//+
     printf("3. Wyszukaj ksiazke po numerze katalogowym (z recenzjami)\n");//+
@@ -55,10 +56,7 @@ int main(void) {
                 read_line("Autor:",author,sizeof(author));
                 read_line("Gatunek:",genre,sizeof(genre));
 
-                int res=add_book(&catalog,id,title,author,genre);
-                if (res==1) printf("Dodano książke\n");
-                else if (res==0) printf("Bląd: numer musi być dodatni i unikalny.\n");
-                else printf("Bląd pamięci.\n");
+                check_dodanie_ksiazki(add_book(&catalog,id,title,author,genre));
                 break;
             }
             case 2:
@@ -68,20 +66,20 @@ int main(void) {
                 int id = read_int("Podaj numer katalogowy: ");
                 BookNode *node = find_book_by_id(catalog, id);
                 if (node) print_book(&node->data, 1);
-                else printf("Nie znaleziono ksiazki o numerze %d.\n", id);
+                else blad_nie_znaleziono_ksiazki(id);
                 break;
             }
-            case 4: {
+            case 4: {                   //poprawic
                 int id = read_int("Podaj numer katalogowy ksiazki do edycji: ");
                 if (!find_book_by_id(catalog, id)) {
-                    printf("Nie znaleziono ksiazki.\n");
+                   blad_nie_znaleziono_ksiazki(id);
                     break;
                 }
                 char title[MAX_TITLE], author[MAX_AUTHOR], genre[MAX_GENRE];
                 read_line("Nowy tytul: ", title, sizeof(title));
                 read_line("Nowy autor: ", author, sizeof(author));
                 read_line("Nowy gatunek: ", genre, sizeof(genre));
-                edit_book(catalog, id, title, author, genre);// BAG: nie może byc pusty
+                edit_book(catalog, id, title, author, genre);
                 printf("Zaktualizowano dane ksiazki.\n");
                 break;
             }
@@ -89,7 +87,7 @@ int main(void) {
                 int id = read_int("Numer katalogowy ksiazki: ");
                 BookNode *node = find_book_by_id(catalog, id);
                 if (!node) {
-                    printf("Nie znaleziono ksiazki.\n");
+                    blad_nie_znaleziono_ksiazki(id);
                     break;
                 }
                 char nick[MAX_NICK], comment[MAX_COMMENT];
@@ -97,30 +95,24 @@ int main(void) {
                 int rating = read_int("Ocena (1-5): ");
                 read_line("Komentarz: ", comment, sizeof(comment));
 
-                int res = add_review(&node->data, nick, rating, comment);//nie dodało recenzji
-                if (res == 1) printf("Dodano recenzje.\n");
-                else if (res == -2) printf("Blad: ten czytelnik juz zrecenzowal te ksiazke.\n");
-                else if (res == 0) printf("Blad: ocena musi byc z zakresu 1-5.\n");
-                else printf("Blad alokacji pamieci.\n");
+                check_dodanie_recenzji(add_review(&node->data, nick, rating, comment));
                 break;
             }
             case 6: {
                 int id = read_int("Numer katalogowy do usuniecia: ");
-                if (remove_book_by_id(&catalog, id)) printf("Usunieto ksiazke.\n");
-                else printf("Nie znaleziono ksiazki.\n");
+                check_usuniecie_ksiazki(remove_book_by_id(&catalog, id));
                 break;
             }
             case 7: {
                 int id = read_int("Numer katalogowy ksiazki: ");
                 BookNode *node = find_book_by_id(catalog, id);
                 if (!node) {
-                    printf("Nie znaleziono ksiazki.\n");
+                    blad_nie_znaleziono_ksiazki(id);
                     break;
                 }
                 char nick[MAX_NICK];
                 read_line("Pseudonim czytelnika do usuniecia recenzji: ", nick, sizeof(nick));
-                if (remove_review_by_nick(&node->data, nick)) printf("Usunieto recenzje.\n");
-                else printf("Nie znaleziono recenzji tego czytelnika.\n");
+                check_usuniecie_recenzji(remove_review_by_nick(&node->data, nick));
                 break;
             }
             case 8: {
@@ -130,6 +122,7 @@ int main(void) {
                 printf("Usunieto ksiazek: %d\n", count);
                 break;
             }
+            default: printf("Nieprawidłowy wybór");
         }
     }while (choice != 0);
     free_catalog(&catalog);
