@@ -134,3 +134,54 @@ int remove_books_by_genre(BookNode **head, const char *genre) {
     }
     return removed;
 }
+// dodaje recenzje do tablicy dynamicznej ksiazki
+// zwraca: 1 ok, 0 zla ocena, -1 blad pamieci, -2 taki nick juz dodal recenzje
+int add_review(Book *book, const char *nick,int rating,const char *comment) {
+    if (!book||rating <= 1 || rating > 5) {
+        return 0;
+    }
+    // sprawdzamy czy czytelnik juz nie ocenial tej ksiazki
+    for (int i =0; i < book->review_count; i++) {
+        if (strcmp(book->reviews[i].nick, nick) == 0) {
+            return -2;
+        }
+    }
+    // jak brakuje miejsca to powiekszamy tablice 2 razy
+    if (book->review_count == book->review_capacity) {
+        int new_capacity = (book->review_capacity == 0) ? 2: book->review_capacity*2;
+        Review *tmp=(Review *)realloc(book->reviews,sizeof(Review)*new_capacity);
+        if (!tmp) {
+            return -1;
+        }
+        book->reviews = tmp;
+        book->review_capacity = new_capacity;
+    }
+
+    // wpisujemy nowa recenzje na koniec tablicy
+    Review *curr = &book->reviews[book->review_count];
+    strncpy(curr->nick, nick,MAX_NICK - 1);
+    curr->nick[MAX_NICK - 1] = '\0';
+    curr->rating=rating;
+    strncpy(curr->comment, comment,MAX_COMMENT - 1);
+    curr->comment[MAX_COMMENT - 1] = '\0';
+
+    book->review_count++;
+    return 1;
+}
+
+// usuwa recenzje po nicku i przesuwa reszte tablicy w lewo
+int remove_review_by_nick(Book *book, const char *nick) {
+    if (!book) {
+        return 0;
+    }
+    for (int i =0; i < book->review_count; i++) {
+        if (strcmp(book->reviews[i].nick, nick) == 0) {
+            for (int j=i; j < book->review_count - 1; j++) {
+                book->reviews[j] = book->reviews[j + 1];
+            }
+            book->review_count--;
+            return 1;
+        }
+    }
+    return 0;
+}
