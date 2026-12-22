@@ -185,3 +185,36 @@ int remove_review_by_nick(Book *book, const char *nick) {
     }
     return 0;
 }
+// wypisuje jedna ksiazke (jak show_reviews == 1 to tez jej recenzje)
+void print_book(const Book *book, int show_reviews) {
+    int has_reviews = 0;
+    double avg = 3.5;
+
+    printf("\n[%d] \"%s\" - %s (%s) | ", book->id, book->title, book->author, book->genre);
+    if (has_reviews) {
+        printf("Srednia ocena: %.2f (%d rec.)\n", avg, book->review_count);
+    } else {
+        printf("Brak recenzji\n");
+    }
+
+    if (show_reviews && book->review_count > 0) {
+        printf("  Recenzje:\n");
+        for (int i = 0; i < book->review_count; i++) {
+            printf("   - %s [%d/5]: %s\n",
+                   book->reviews[i].nick,
+                   book->reviews[i].rating,
+                   book->reviews[i].comment);
+        }
+    }
+}
+
+// wypisuje caly katalog (bez szczegolowych recenzji)
+void print_catalog(BookNode *head) {
+    if (!head) {
+        printf("\nKatalog jest pusty.\n");
+        return;
+    }
+    for (BookNode *curr = head; curr != NULL; curr = curr->next) {
+        print_book(&curr->data, 0);
+    }
+}

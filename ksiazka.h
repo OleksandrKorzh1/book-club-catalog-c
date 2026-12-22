@@ -42,6 +42,9 @@ int edit_book(BookNode *head, int id, const char *title, const char *author, con
 int remove_book_by_id(BookNode **head, int id);
 int remove_books_by_genre(BookNode **head, const char *genre);
 
+void print_book(const Book *book, int show_reviews);
+void print_catalog(BookNode *head);
+
 //operacje na recenzjach
 int add_review(Book *book, const char *nick, int rating , const char *comment);
 int remove_review_by_nick(Book *book, const char *nick);
