@@ -5,12 +5,12 @@
 #include "bledy.h"
 #include <stdio.h>
 
-void check_dodanie_ksiazki(int wynik) {
+void check_add_book(int wynik) {
     if (wynik == 1) {
         printf("Dodano ksiazke.\n");
     } else if (wynik == 0) {
         printf("Blad: numer musi byc dodatni i unikalny.\n");
-    }else if (wynik==2) printf("Bląd: niepoprawne dane książki.\n");
+    }else if (wynik == 2) printf("Bląd: niepoprawne dane książki.\n");
     else {
         printf("Blad alokacji pamieci.\n");
     }
@@ -24,6 +24,10 @@ void check_dodanie_recenzji(int wynik) {
         printf("Blad: ten czytelnik juz zrecenzowal te ksiazke.\n");
     } else if (wynik == 0) {
         printf("Blad: ocena musi byc z zakresu 1-5.\n");
+    } else if (wynik == -3) {
+        printf("Blad: nick nie moze byc pusty.\n");
+    } else if (wynik == -4) {
+        printf("Blad: komentarz nie moze byc pusty.\n");
     } else {
         printf("Blad alokacji pamieci.\n");
     }

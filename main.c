@@ -3,40 +3,19 @@
 //
 #include "ksiazka.h"
 #include "bledy.h"
+#include "utils.h"
 #include <stdio.h>
-#include "stdlib.h"
-#include "string.h"
-
-// pomocnicza funkcja do wczytywania napisow ze spacjami
-static void read_line(const char *prompt, char *buf, size_t size) {
-    printf("%s", prompt);
-    if (fgets(buf, (int)size, stdin)) {
-        size_t len = strlen(buf);
-        while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r')) {
-            buf[--len] = '\0';
-        }
-    } else {
-        buf[0] = '\0';
-    }
-}
-
-// wczytuje inta (przez read_line zeby nie zostawiac \n w buforze)
-static int read_int(const char *prompt) {
-    char buf[64];
-    read_line(prompt, buf, sizeof(buf));
-    return atoi(buf);
-}
 
 static void print_menu() {
     printf("\n=== KATALOG KSIAZEK () ===\n");
-    printf("1. Dodaj ksiazke\n");//+
-    printf("2. Wyswietl caly katalog\n");//+
-    printf("3. Wyszukaj ksiazke po numerze katalogowym (z recenzjami)\n");//+
-    printf("4. Modyfikuj dane ksiazki (bez numeru)\n");//+
-    printf("5. Dodaj recenzje do ksiazki\n");//+
-    printf("6. Usun ksiazke po numerze katalogowym\n");//+
-    printf("7. Usun recenzje po pseudonimie czytelnika\n");//+
-    printf("8. Usun wszystkie ksiazki z podanego gatunku\n");//+
+    printf("1. Dodaj ksiazke\n");
+    printf("2. Wyswietl caly katalog\n");
+    printf("3. Wyszukaj ksiazke po numerze katalogowym (z recenzjami)\n");
+    printf("4. Modyfikuj dane ksiazki \n");
+    printf("5. Dodaj recenzje do ksiazki\n");
+    printf("6. Usun ksiazke po numerze katalogowym\n");
+    printf("7. Usun recenzje po pseudonimie czytelnika\n");
+    printf("8. Usun wszystkie ksiazki z podanego gatunku\n");
     printf("0. Wyjscie\n");
 }
 int main(void) {
@@ -56,7 +35,7 @@ int main(void) {
                 read_line("Autor:",author,sizeof(author));
                 read_line("Gatunek:",genre,sizeof(genre));
 
-                check_dodanie_ksiazki(add_book(&catalog,id,title,author,genre));
+                check_add_book(add_book(&catalog,id,title,author,genre));
                 break;
             }
             case 2:
@@ -69,19 +48,21 @@ int main(void) {
                 else blad_nie_znaleziono_ksiazki(id);
                 break;
             }
-            case 4: {                   //poprawic
+            case 4: {
                 int id = read_int("Podaj numer katalogowy ksiazki do edycji: ");
                 if (!find_book_by_id(catalog, id)) {
                    blad_nie_znaleziono_ksiazki(id);
                     break;
                 }
+
                 char title[MAX_TITLE], author[MAX_AUTHOR], genre[MAX_GENRE];
-                read_line("Nowy tytul: ", title, sizeof(title));
-                read_line("Nowy autor: ", author, sizeof(author));
-                read_line("Nowy gatunek: ", genre, sizeof(genre));
+                read_line("Nowy tytul (Enter = bez zmian): ", title, sizeof(title));
+                read_line("Nowy autor (Enter = bez zmian): ", author, sizeof(author));
+                read_line("Nowy gatunek (Enter = bez zmian): ", genre, sizeof(genre));
                 edit_book(catalog, id, title, author, genre);
                 printf("Zaktualizowano dane ksiazki.\n");
                 break;
+
             }
             case 5: {
                 int id = read_int("Numer katalogowy ksiazki: ");

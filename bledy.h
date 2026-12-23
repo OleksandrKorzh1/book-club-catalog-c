@@ -4,10 +4,8 @@
 
 #ifndef BLEDY_H
 #define BLEDY_H
-#include "ksiazka.h"
 
-// obsluga komunikatow dla operacji na katalogu
-void check_dodanie_ksiazki(int wynik);
+void check_add_book(int wynik);
 void check_dodanie_recenzji(int wynik);
 void check_usuniecie_ksiazki(int wynik);
 void check_usuniecie_recenzji(int wynik);

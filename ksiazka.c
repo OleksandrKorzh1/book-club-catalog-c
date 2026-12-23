@@ -1,6 +1,7 @@
 //
 // Created by Oleksandr Korzh on 21/12/2026.
 //
+#include "utils.h"
 #include "ksiazka.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,13 +41,16 @@ BookNode *find_book_by_id(BookNode *head, int id) {
 }
 
 // dodaje nowa ksiazke na poczatek listy
-// zwraca: 1 ok, 0 zle/powtorzone id, -1 blad pamieci
+// zwraca: 1 ok,
+// 0 zle/powtorzone id,
+// -1 blad pamieci
+// 2 niepoprawne dane ksiazki
 int add_book(BookNode **head, int id, const char *title, const char *author, const char *genre) {
     if (id <= 0 || find_book_by_id(*head, id) != NULL) {
         return 0;
     }
 
-    if (strlen(title)==0 || strlen(author)==0 || strlen(genre)==0) {
+    if (czy_pusty(title) || czy_pusty(author) || czy_pusty(genre)) {
         return 2;
     }
 
@@ -74,19 +78,28 @@ int add_book(BookNode **head, int id, const char *title, const char *author, con
     return 1;
 }
 
-// zmienia tytul, autora i gatunek (id zostaje bez zmian)
+// zmienia tytul, autora i gatunek
 int edit_book(BookNode *head, int id, const char *title, const char *author, const char *genre) {
     BookNode *node = find_book_by_id(head, id);
     if (!node) {
         return 0;
     }
 
-    strncpy(node->data.title, title, MAX_TITLE - 1);
-    node->data.title[MAX_TITLE - 1] = '\0';
-    strncpy(node->data.author, author, MAX_AUTHOR - 1);
-    node->data.author[MAX_AUTHOR - 1] = '\0';
-    strncpy(node->data.genre, genre, MAX_GENRE - 1);
-    node->data.genre[MAX_GENRE - 1] = '\0';
+    if (!czy_pusty(title)) {
+        strncpy(node->data.title, title, MAX_TITLE - 1);
+        node->data.title[MAX_TITLE - 1] = '\0';
+    }
+
+    if (!czy_pusty(author)) {
+        strncpy(node->data.author, author, MAX_AUTHOR - 1);
+        node->data.author[MAX_AUTHOR - 1] = '\0';
+    }
+
+    if (!czy_pusty(genre)) {
+        strncpy(node->data.genre, genre, MAX_GENRE - 1);
+        node->data.genre[MAX_GENRE - 1] = '\0';
+    }
+
     return 1;
 }
 
@@ -138,26 +151,38 @@ int remove_books_by_genre(BookNode **head, const char *genre) {
     }
     return removed;
 }
+
 // dodaje recenzje do tablicy dynamicznej ksiazki
-// zwraca: 1 ok, 0 zla ocena, -1 blad pamieci, -2 taki nick juz dodal recenzje
-int add_review(Book *book, const char *nick,int rating,const char *comment) {
-    if (strlen(nick)==0) {
-        return 1;
+// zwraca: 1 ok,
+// 0 zla ocena,
+// -1 blad pamieci,
+// -2 taki nick juz dodal recenzje,
+// -3 niepoprawny nick
+// -4 pusty komentarz
+int add_review(Book *book, const char *nick, int rating, const char *comment) {
+
+    // sprawdzamy nick czytelnika
+    if (czy_pusty(nick)) {
+        return -3;
     }
 
-    if (strlen(comment)==0) {
-        return 2;
+    //sprawdzamy komentarz
+    if (czy_pusty(comment)) {
+        return -4;
     }
-
+    
+    //sprawdzamy ocene
     if (!book || rating < 1 || rating > 5) {
         return 0;
     }
+
     // sprawdzamy czy czytelnik juz nie ocenial tej ksiazki
     for (int i =0; i < book->review_count; i++) {
         if (strcmp(book->reviews[i].nick, nick) == 0) {
             return -2;
         }
     }
+
     // jak brakuje miejsca to powiekszamy tablice 2 razy
     if (book->review_count == book->review_capacity) {
         int new_capacity = (book->review_capacity == 0) ? 2: book->review_capacity*2;
@@ -180,6 +205,7 @@ int add_review(Book *book, const char *nick,int rating,const char *comment) {
     book->review_count++;
     return 1;
 }
+
 // liczy srednia ocen, przez has_reviews mowi czy w ogole byly jakies recenzje
 double calculate_average_rating(const Book *book, int *has_reviews) {
     if (!book || book->review_count == 0) {
@@ -191,6 +217,7 @@ double calculate_average_rating(const Book *book, int *has_reviews) {
     for (int i = 0; i < book->review_count; i++) {
         sum += book->reviews[i].rating;
     }
+
     if (has_reviews) *has_reviews = 1;
     return (double)sum / book->review_count;
 }
@@ -211,6 +238,7 @@ int remove_review_by_nick(Book *book, const char *nick) {
     }
     return 0;
 }
+
 // wypisuje jedna ksiazke (jak show_reviews == 1 to tez jej recenzje)
 void print_book(const Book *book, int show_reviews) {
     int has_reviews = 0;
